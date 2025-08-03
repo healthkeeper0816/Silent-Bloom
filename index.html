@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silent Bloom</title>
+  <link rel="stylesheet" href="style/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    .logo {
+      animation: floatIn 1.5s ease-in-out;
+    }
+
+    @keyframes floatIn {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor"></div>
+
+  <header>
+    <div class="logo">Silent Bloom</div>
+    <nav>
+      <a href="music.html">Music Zone</a>
+      <a href="writing.html">Writing Zone</a>
+      <a href="game.html">Game Zone</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Welcome to Silent Bloom</h1>
+        <p>Where we silently bloom with calm, care, and creativity.</p>
+      </div>
+    </section>
+
+    <section class="about">
+      <div class="container">
+        <h2>What is Silent Bloom?</h2>
+        <p>
+          Silent Bloom is a mental wellness website created for teenagers around the world
+          who are dealing with stress, anxiety, or emotional struggles. Built by a fellow student
+          interested in psychology, this site is designed as a calming space for self-expression,
+          relaxation, and gentle connection.
+        </p>
+        <img src="assets/spa-stones.jpg" alt="Calm stones" class="intro-img" />
+      </div>
+    </section>
+
+    <section class="psychology">
+      <div class="container">
+        <h2>How does it help?</h2>
+        <ul>
+          <li><strong>🎵 Music Zone:</strong> Nature sounds, soft jazz, and relaxing world music reduce heart rate and calm the nervous system.</li>
+          <li><strong>✍️ Writing Zone:</strong> Journaling helps relieve anxiety, clarify thoughts, and regulate emotions.</li>
+          <li><strong>🎮 Game Zone:</strong> Cooperative, creative, and light games foster social connection and offer fun stress relief.</li>
+        </ul>
+        <img src="assets/phone-mockup.jpg" alt="Relaxing with music" class="intro-img" />
+      </div>
+    </section>
+  </main>
+
+  <script src="script/script.js"></script>
+</body>
+</html>

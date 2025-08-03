@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Journal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Comic+Neue&family=VT323&family=Nanum+Brush+Script&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #d2f8d2;
+    }
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+    }
+    .input-group {
+      margin-bottom: 20px;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    select {
+      padding: 10px;
+      font-size: 1rem;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      background-color: #a4d4a4;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button:hover {
+      background-color: #91c491;
+    }
+    .history-item {
+      background-color: #f4fff4;
+      border: 1px solid #cce5cc;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .home-btn {
+      background-color: red;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    .read-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+      z-index: 9999;
+    }
+    .read-popup h3 {
+      margin-top: 0;
+    }
+    .read-popup button {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌿 Personal Journal</h1>
+    <div class="input-group">
+      <label>Title</label>
+      <input type="text" id="title">
+    </div>
+    <div class="input-group">
+      <label>Font Style</label>
+      <select id="fontSelect" onchange="changeFont()">
+        <option value="Inter">Default</option>
+        <option value="Comic Neue">Comic</option>
+        <option value="VT323">Typewriter</option>
+        <option value="Nanum Brush Script">Brush</option>
+      </select>
+    </div>
+    <textarea id="entry" placeholder="Write your thoughts..."></textarea>
+    <div class="button-group">
+      <button onclick="saveEntry()">📂 Save</button>
+    </div>
+    <h2>🕓 History</h2>
+    <div id="history"></div>
+
+    <button class="home-btn" onclick="location.href='index.html'">← Go Back Home</button>
+  </div>
+
+  <div id="readPopup" class="read-popup" style="display:none;">
+    <h3 id="popupTitle"></h3>
+    <p id="popupContent"></p>
+    <button onclick="closePopup()">Close</button>
+  </div>
+
+  <script>
+    function changeFont() {
+      const font = document.getElementById('fontSelect').value;
+      document.getElementById('entry').style.fontFamily = font;
+    }
+
+    function saveEntry() {
+      const text = document.getElementById('entry').value;
+      const title = document.getElementById('title').value || 'Untitled';
+      const time = new Date().toLocaleString();
+      const saved = JSON.parse(localStorage.getItem('history') || '[]');
+      saved.push({ title, text, time });
+      localStorage.setItem('history', JSON.stringify(saved));
+      loadHistory();
+      document.getElementById('entry').value = '';
+      document.getElementById('title').value = '';
+    }
+
+    function deleteEntry(index) {
+      const saved = JSON.parse(localStorage.getItem('history'));
+      saved.splice(index, 1);
+      localStorage.setItem('history', JSON.stringify(saved));
+      loadHistory();
+    }
+
+    function readEntry(title, text) {
+      document.getElementById('popupTitle').innerText = title;
+      document.getElementById('popupContent').innerText = text;
+      document.getElementById('readPopup').style.display = 'block';
+    }
+
+    function closePopup() {
+      document.getElementById('readPopup').style.display = 'none';
+    }
+
+    function loadHistory() {
+      const saved = JSON.parse(localStorage.getItem('history') || '[]');
+      const container = document.getElementById('history');
+      container.innerHTML = '';
+      saved.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        const safeTitle = item.title.replace(/"/g, '&quot;');
+        const safeText = item.text.replace(/"/g, '&quot;');
+        div.innerHTML = `
+          <strong>${safeTitle}</strong><br>${item.time}<br>
+          <button onclick="readEntry('${safeTitle}', \`${safeText}\`)">Read</button>
+          <button onclick="deleteEntry(${i})">Delete</button>`;
+        container.appendChild(div);
+      });
+    }
+
+    window.onload = () => {
+      loadHistory();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silent Collect - Relaxing Game</title>
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(to top, #a8dfff, #e8faff);
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      overflow: hidden;
+      display: flex;
+    }
+    .game-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    canvas {
+      background-color: #c1ecff;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+    .sidebar {
+      width: 220px;
+      background: #defcff;
+      padding: 10px;
+      border-left: 2px solid #a2d6e8;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sidebar h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .sidebar ul {
+      padding-left: 20px;
+    }
+    h1 {
+      text-align: center;
+      padding: 20px;
+      color: #2e6b4f;
+    }
+    .message, .unlockMessage, .questMessage {
+      text-align: center;
+      font-size: 1.2rem;
+      color: #467a5d;
+      margin-top: 15px;
+    }
+    .unlockMessage {
+      color: #f39c12;
+      font-weight: bold;
+      display: none;
+    }
+    #backBtn {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      background-color: #ff9999;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    #joystick {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      width: 50px;
+      height: 50px;
+      background: #8dd;
+      border-radius: 50%;
+      border: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      font-size: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>🌿 Silent Collect 🌿</h1>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <div class="message" id="message">Move with arrow keys or joystick and collect the flower 🌸</div>
+    <div class="unlockMessage" id="unlockMessage">🎉 New Skin Unlocked!</div>
+    <div class="questMessage" id="questMessage">Quest: Collect 10 flowers 🌸</div>
+    <button id="backBtn" onclick="goBack()">⬅ Go Back to Intro</button>
+    <div id="joystick">
+      <button class="btn" onclick="handleJoystick('ArrowLeft')">←</button>
+      <button class="btn" onclick="handleJoystick('ArrowUp')">↑</button>
+      <button class="btn" onclick="handleJoystick('ArrowDown')">↓</button>
+      <button class="btn" onclick="handleJoystick('ArrowRight')">→</button>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <h3>🎮 Skins</h3>
+    <ul>
+      <li>25: Blue</li>
+      <li>50: Orange</li>
+      <li>75: Purple</li>
+      <li>100: Green</li>
+    </ul>
+    <h3>🗂 Save</h3>
+    <button onclick="saveGame()">💾 Save</button>
+    <button onclick="loadGame()">📂 Load</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const unlockMessage = document.getElementById('unlockMessage');
+    const questMessage = document.getElementById('questMessage');
+
+    let player = { x: 200, y: 200, size: 20, color: '#4d8f6e' };
+    let flower = generateFlower();
+    let score = 0;
+    let sparkleTrail = [];
+    let unlockedSkins = new Set();
+    let obstacles = generateObstacles(10);
+    let questTarget = 10;
+
+    function generateFlower() {
+      return {
+        x: Math.floor(Math.random() * 20) * 20,
+        y: Math.floor(Math.random() * 20) * 20,
+        size: 20,
+        color: '#ff8fd8'
+      };
+    }
+
+    function generateObstacles(count) {
+      const obs = [];
+      for (let i = 0; i < count; i++) {
+        obs.push({
+          x: Math.floor(Math.random() * 20) * 20,
+          y: Math.floor(Math.random() * 20) * 20,
+          size: 20,
+          color: '#888888'
+        });
+      }
+      return obs;
+    }
+
+    function drawSquare(obj) {
+      ctx.fillStyle = obj.color;
+      ctx.fillRect(obj.x, obj.y, obj.size, obj.size);
+    }
+
+    function drawSparkles() {
+      sparkleTrail.forEach(sparkle => {
+        ctx.fillStyle = sparkle.color;
+        ctx.fillRect(sparkle.x, sparkle.y, 5, 5);
+        sparkle.life--;
+      });
+      sparkleTrail = sparkleTrail.filter(s => s.life > 0);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawSparkles();
+      drawSquare(flower);
+      obstacles.forEach(drawSquare);
+      drawSquare(player);
+    }
+
+    function showUnlockMessage() {
+      unlockMessage.style.display = 'block';
+      setTimeout(() => {
+        unlockMessage.style.display = 'none';
+      }, 1500);
+    }
+
+    function checkCollision() {
+      if (player.x === flower.x && player.y === flower.y) {
+        flower = generateFlower();
+        score++;
+        sparkleTrail.push({ x: player.x, y: player.y, color: '#fffacd', life: 20 });
+
+        document.getElementById('message').textContent = `Nice! 🌸 Flowers collected: ${score}`;
+        questMessage.textContent = `Quest: Collect ${questTarget - score} more`;
+        if (score >= questTarget) {
+          questTarget += 10;
+          questMessage.textContent = `✅ Quest complete! New: Collect ${questTarget - score} more`;
+        }
+
+        if (score >= 25 && !unlockedSkins.has(25)) { player.color = '#3498db'; unlockedSkins.add(25); showUnlockMessage(); }
+        else if (score >= 50 && !unlockedSkins.has(50)) { player.color = '#e67e22'; unlockedSkins.add(50); showUnlockMessage(); }
+        else if (score >= 75 && !unlockedSkins.has(75)) { player.color = '#9b59b6'; unlockedSkins.add(75); showUnlockMessage(); }
+        else if (score >= 100 && !unlockedSkins.has(100)) { player.color = '#2ecc71'; unlockedSkins.add(100); showUnlockMessage(); }
+      }
+    }
+
+    function movePlayer(direction) {
+      let newX = player.x;
+      let newY = player.y;
+      switch (direction) {
+        case 'ArrowUp': newY -= 20; break;
+        case 'ArrowDown': newY += 20; break;
+        case 'ArrowLeft': newX -= 20; break;
+        case 'ArrowRight': newX += 20; break;
+      }
+      if (newX >= 0 && newX < canvas.width && newY >= 0 && newY < canvas.height && !obstacles.some(o => o.x === newX && o.y === newY)) {
+        player.x = newX;
+        player.y = newY;
+        sparkleTrail.push({ x: player.x, y: player.y, color: '#d6f5d6', life: 10 });
+        checkCollision();
+        draw();
+      }
+    }
+
+    function handleJoystick(dir) {
+      movePlayer(dir);
+    }
+
+    function saveGame() {
+      localStorage.setItem('silentCollectScore', score);
+      localStorage.setItem('silentCollectSkins', JSON.stringify([...unlockedSkins]));
+    }
+
+    function loadGame() {
+      score = parseInt(localStorage.getItem('silentCollectScore')) || 0;
+      unlockedSkins = new Set(JSON.parse(localStorage.getItem('silentCollectSkins')) || []);
+      draw();
+      document.getElementById('message').textContent = `🌸 Flowers collected: ${score}`;
+    }
+
+    function goBack() {
+      window.location.href = 'game.html';
+    }
+
+    window.addEventListener('keydown', e => movePlayer(e.key));
+    draw();
+  </script>
+</body>
+</html>
